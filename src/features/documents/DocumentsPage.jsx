@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { getAnalysisDocuments } from '../../api/analyses'
+import { deleteAnalysis, getAnalysisDocuments } from '../../api/analyses'
 import { parseFestivalPlan } from '../../api/festivalPlans'
 import { mergeParsedFestivalPlan } from '../input/festivalPlanParser'
 import { DOCUMENT_STATUS, mapAnalysisDocument } from './documentsData'
@@ -13,6 +13,8 @@ export function DocumentsPage({ onParsedPlan, onOpenAnalysis, onDocumentsLoaded 
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
   const [retryToken, setRetryToken] = useState(0)
+  const [deletingId, setDeletingId] = useState(null)
+  const [deleteError, setDeleteError] = useState('')
   const [uploadState, setUploadState] = useState({
     status: 'idle',
     fileName: '',
@@ -147,6 +149,52 @@ export function DocumentsPage({ onParsedPlan, onOpenAnalysis, onDocumentsLoaded 
   const hasPreviousPage = page > 0
   const hasNextPage = page + 1 < state.totalPages
 
+  const handleDelete = async (document) => {
+    if (
+      deletingId !== null ||
+      !window.confirm(`"${document.festivalName}" 분석 문서를 삭제할까요?`)
+    ) {
+      return
+    }
+
+    const analysisId = String(document.analysisId)
+    setDeletingId(analysisId)
+    setDeleteError('')
+
+    try {
+      await deleteAnalysis(analysisId)
+      const remainingDocuments = state.documents.filter(
+        (item) => String(item.analysisId) !== analysisId,
+      )
+      const totalElements = Math.max(0, state.totalElements - 1)
+      const totalPages = Math.max(1, Math.ceil(totalElements / PAGE_SIZE))
+
+      if (state.documents.length === 1 && page > 0) {
+        setState((current) => ({
+          ...current,
+          documents: remainingDocuments,
+          totalElements,
+          totalPages,
+        }))
+        setPage((value) => value - 1)
+      } else {
+        setState((current) => ({
+          ...current,
+          documents: remainingDocuments,
+          totalElements,
+          totalPages,
+        }))
+        onDocumentsLoaded?.(remainingDocuments)
+      }
+    } catch (error) {
+      setDeleteError(
+        error?.message || '분석 문서를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+      )
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   const renderBody = () => {
     if (state.status === 'loading') {
       return (
@@ -197,6 +245,20 @@ export function DocumentsPage({ onParsedPlan, onOpenAnalysis, onDocumentsLoaded 
         </div>
         <div role="cell">{document.recommendationCount == null ? '-' : `${document.recommendationCount}건`}</div>
         <div role="cell">{document.inputDate}</div>
+        <div className="document-delete-cell" role="cell">
+          <button
+            className="document-delete-button"
+            type="button"
+            onClick={() => handleDelete(document)}
+            disabled={deletingId === String(document.analysisId)}
+            aria-label={`${document.festivalName} 분석 문서 삭제`}
+            title="삭제"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5M14 11v5" />
+            </svg>
+          </button>
+        </div>
       </div>
     ))
   }
@@ -245,6 +307,12 @@ export function DocumentsPage({ onParsedPlan, onOpenAnalysis, onDocumentsLoaded 
           </div>
         )}
 
+        {deleteError && (
+          <div className="documents-delete-error" role="alert">
+            {deleteError}
+          </div>
+        )}
+
         <section className="formcard documents-summary" aria-label="분석 문서 요약">
           <div><span>총 분석 문서</span> <strong>{state.totalElements}</strong></div>
         </section>
@@ -270,6 +338,9 @@ export function DocumentsPage({ onParsedPlan, onOpenAnalysis, onDocumentsLoaded 
               <div role="columnheader">흥행 점수</div>
               <div role="columnheader">수정 권고</div>
               <div role="columnheader">입력일</div>
+              <div role="columnheader" aria-label="삭제">
+                <span className="documents-delete-header" aria-hidden="true"></span>
+              </div>
             </div>
             {renderBody()}
           </div>

@@ -1010,7 +1010,7 @@
   min-height: 67px;
   padding: 0 26px;
   display: grid;
-  grid-template-columns: minmax(260px, 2.2fr) 0.72fr 0.82fr 0.7fr 0.65fr 0.48fr;
+  grid-template-columns: minmax(260px, 2.2fr) 0.72fr 0.82fr 0.7fr 0.65fr 0.48fr 36px;
   align-items: center;
   column-gap: 14px;
   border-top: 1px solid var(--line2);
@@ -1075,6 +1075,49 @@
 .document-score.score-mid { color: var(--warn); }
 .document-score.score-low { color: var(--risk); }
 .document-score.score-none { color: var(--ink2); }
+.document-delete-cell {
+  display: flex;
+  justify-content: center;
+}
+.document-delete-button {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: #8e94a1;
+  background: transparent;
+  cursor: pointer;
+}
+.document-delete-button:hover {
+  color: #dc3545;
+  background: #fff0f0;
+}
+.document-delete-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.document-delete-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.documents-delete-error {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid #f2bcbc;
+  border-radius: 8px;
+  color: #b42318;
+  background: #fff5f5;
+  font-size: 12px;
+}
 .documents-empty {
   min-height: 250px;
   display: flex;
@@ -1115,6 +1158,6 @@
   }
   .documents-table-card { overflow-x: auto; }
   .documents-row {
-    min-width: 820px;
+    min-width: 880px;
   }
 }
