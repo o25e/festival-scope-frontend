@@ -7,8 +7,6 @@
 [서비스 바로가기](https://festival-scope-fe.vercel.app/)
 <img width="2380" height="1526" alt="image" src="https://github.com/user-attachments/assets/d4be67d4-2ab0-4825-a756-9df0bc35b7b4" />
 
----
-
 ## 1. 프로젝트 소개
 
 **FestivalScope**는 지방자치단체 축제 담당 공무원 및 축제 기획·운영 실무자를 위한 데이터 기반 축제 기획 의사결정 지원 서비스입니다.
