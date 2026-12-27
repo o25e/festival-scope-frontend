@@ -58,6 +58,28 @@ export const getAnalysis = (analysisId, options = {}) => {
   )
 }
 
+export const deleteAnalysis = (analysisId, options = {}) => {
+  if (!isAnalysisId(analysisId)) {
+    throw new ApiError('삭제할 analysisId가 유효하지 않습니다.')
+  }
+
+  return request(
+    `${ANALYSES_PATH}/${encodeURIComponent(String(analysisId).trim())}`,
+    {
+      ...options,
+      method: 'DELETE',
+      auth: true,
+    },
+  ).then((response) => {
+    if (response?.success === false) {
+      throw new ApiError(response.message || '분석 문서 삭제에 실패했습니다.', {
+        data: response,
+      })
+    }
+    return response
+  })
+}
+
 export const getAnalysisReport = (analysisId, options = {}) => {
   if (!isAnalysisId(analysisId)) {
     throw new ApiError('분석 리포트 조회 조건이 유효하지 않습니다.')
