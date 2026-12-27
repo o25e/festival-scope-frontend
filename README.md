@@ -52,6 +52,9 @@ FestivalScope는 이러한 데이터를 통합적으로 분석하여 축제 기�
 
 **기획 타당성 점수는 3개 평가 항목을 종합하여 산출**하며, 일정 중복 및 혼잡 위험, 날씨 리스크, 관광 연계 잠재력은 별도 진단 결과로 제공합니다.
 
+#### 분석 결과 화면
+<img width="2000" height="1411" alt="image" src="https://github.com/user-attachments/assets/34baaf19-0667-44ec-adb7-ae3cc768e190" />
+
 ### 2-3. 분석 결과 및 상세 리포트
 
 - 기획 타당성 종합 점수 및 등급 확인
